@@ -19,7 +19,6 @@ class PageInformationScrape(scrapy.Spider):
     putusan = {}
     name = "scrape_page"
     allowed_domains = ["putusan3.mahkamahagung.go.id"]
-    start_urls = list(map(lambda x:x[0],readData("link_detail","list_putusan").result_rows))
 
     custom_settings = {
         'ITEM_PIPELINES': {
@@ -28,7 +27,15 @@ class PageInformationScrape(scrapy.Spider):
         'DOWNLOAD_DELAY':10
     }
 
+    def start_requests(self):
+        result = readData("link_detail", "list_putusan")
+        if not result:
+            return
+        for url in map(lambda x: x[0], result.result_rows):
+            yield scrapy.Request(url, callback=self.parse)
+
     def parse(self, response):
+        self.putusan = {}
         item = DeskripsiPutusanItem()
         url_putusan = response.request.url
         title = response.css("h2 strong::text").get(default="").strip()

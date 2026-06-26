@@ -11,7 +11,7 @@ from pendulum import datetime
 def latest_putusan():
     run_get_latest_putusan = BashOperator(
         task_id="run_get_latest_putusan",
-        bash_command="cd /opt/airflow/project && python -m api.get-latest-putusan"
+        bash_command="cd ${PUTUSAN_PROJECT_DIR:-/app} && python -m api.get-latest-putusan"
     )
 
 populate_tree_dag_instance = latest_putusan()

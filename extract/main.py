@@ -6,7 +6,6 @@ import sys
 import logging
 import boto3
 from botocore.client import Config
-from datetime import datetime
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 from extract.url_process import putusanProcess 
 from crawler.demo.utils.etl.db import insertData
@@ -18,7 +17,8 @@ def setupGeminiModel():
     if os.getenv("GEMINI_API_KEY"):
         try:
             genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
-            model = genai.GenerativeModel(os.getenv("MODEL_NAME"))
+            model_name = os.getenv("GEMINI_MODEL") or os.getenv("MODEL_NAME")
+            model = genai.GenerativeModel(model_name)
             return model
         except Exception as e:
             logging.error(f"Wrong API config {e}")
@@ -45,14 +45,17 @@ def setupS3MinIO():
 def main(list_url_putusan):
     model = setupGeminiModel()
     s3_client = setupS3MinIO()
+    if not model or not s3_client:
+        logging.error("Gemini model or MinIO client is not configured")
+        return
     
     list_hasil_akhir = []
-    processed_urls = {item.get('sumber_url') for item in list_hasil_akhir}
-    urls_to_process = [url for url in list_url_putusan if url not in processed_urls]
+    urls_to_process = list_url_putusan
 
     if urls_to_process:
-        for i, url in enumerate(urls_to_process):
-            hasil = putusanProcess(model, s3_client, url)
+        for i, row in enumerate(urls_to_process):
+            hash_id, url = row
+            hasil = putusanProcess(model, s3_client, url, hash_id=hash_id)
             if hasil:
                 list_hasil_akhir.append(hasil)
             else:
@@ -83,7 +86,6 @@ def main(list_url_putusan):
                         'nomor_kk': str(pihak.get('nomor_kk', '')) if pihak.get('nomor_kk') else '',
                         'nomor_akta_kelahiran': str(pihak.get('nomor_akta_kelahiran', '')) if pihak.get('nomor_akta_kelahiran') else '',
                         'nomor_paspor': str(pihak.get('nomor_paspor', '')) if pihak.get('nomor_paspor') else '',
-                        'upload': datetime.now().strftime('%Y-%m-%d')
                     }
                     
                     insertData(data, 'ekstraksi_pdf', ekstraksi_columns)
@@ -91,6 +93,6 @@ def main(list_url_putusan):
         logging.warning("No Link to Extract")
 
 
-result = readData('pdf','informasi_putusan')
-list_putusan = list(map(lambda x:x[0],result.result_rows))
+result = readData('hash_id, pdf','informasi_putusan')
+list_putusan = result.result_rows if result else []
 main(list_putusan)

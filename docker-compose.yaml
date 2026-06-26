@@ -12,7 +12,13 @@ services:
     environment:
       - AIRFLOW__CORE__EXECUTOR=SequentialExecutor
       - AIRFLOW__CORE__DAGS_FOLDER=/app/airflow/dags
+      - PUTUSAN_PROJECT_DIR=/app
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_HTTP_PORT=8123
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=default
     volumes:
+      - .:/app
       - ./airflow/dags:/app/airflow/dags
     ports:
       - "8080:8080"
@@ -51,7 +57,7 @@ services:
   minio:
     image: minio/minio
     container_name: minio
-    command: server /data --console-address ":9091"
+    command: server /data --address ":9090" --console-address ":9091"
     ports:
       - "9090:9090"
       - "9091:9091"
@@ -70,8 +76,8 @@ services:
       /bin/sh -c "
       sleep 5;
       mc alias set local http://minio:9090 minioadmin minioadmin;
-      mc mb local/putusan;
-      mc policy set public local/putusan;
+      mc mb --ignore-existing local/putusan-pdf;
+      mc anonymous set public local/putusan-pdf;
       exit 0;
       "
 

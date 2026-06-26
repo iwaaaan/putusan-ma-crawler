@@ -11,7 +11,7 @@ from pendulum import datetime
 def check():
     checks = BashOperator(
         task_id="check",
-        bash_command="cd /opt/airflow/project && echo $(pwd) && echo here"
+        bash_command="cd ${PUTUSAN_PROJECT_DIR:-/app} && echo $(pwd) && echo here"
     )
 
 checks = check()

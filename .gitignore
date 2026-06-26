@@ -179,3 +179,5 @@ pyrightconfig.json
 
 air-docker-compose.yaml
 logs
+result/
+.DS_Store

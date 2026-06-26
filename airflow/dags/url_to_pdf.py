@@ -11,7 +11,7 @@ from pendulum import datetime
 def url_to_pdf():
     s3_execute = BashOperator(
         task_id="url-to-pdf",
-        bash_command="cd /opt/airflow/project && python -m extract.main"
+        bash_command="cd ${PUTUSAN_PROJECT_DIR:-/app} && python -m extract.main"
     )
 
 s3_execute = url_to_pdf()

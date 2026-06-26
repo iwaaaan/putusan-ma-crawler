@@ -11,7 +11,7 @@ from pendulum import datetime
 def populate_tree_dag():
     populate_tree = BashOperator(
         task_id="populate_tree",
-        bash_command="cd /opt/airflow/project && python -m api.generate-tree"
+        bash_command="cd ${PUTUSAN_PROJECT_DIR:-/app} && python -m api.generate-tree"
     )
 
 populate_tree_dag_instance = populate_tree_dag()

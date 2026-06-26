@@ -7,15 +7,19 @@ from bs4 import BeautifulSoup
 from extract.extractor import geminiExtract
 from dotenv import load_dotenv
 load_dotenv()
-def putusanProcess(model, s3_client, url):
+def putusanProcess(model, s3_client, url, hash_id=None):
     try:
         print(f"== Process {url} == ")
-        pdf_response = requests.get(
-            url='https://proxy.scrapeops.io/v1/',
-            params={
-                'api_key': 'e2515043-1a68-4771-9aff-2a466faaf9af',
-                'url': url, 
-            },timeout=100)
+        scrapeops_api_key = os.getenv("SCRAPEOPS_API_KEY")
+        if scrapeops_api_key:
+            pdf_response = requests.get(
+                url='https://proxy.scrapeops.io/v1/',
+                params={
+                    'api_key': scrapeops_api_key,
+                    'url': url, 
+                },timeout=100)
+        else:
+            pdf_response = requests.get(url, timeout=100)
         pdf_response.raise_for_status()
         pdf_content = pdf_response.content
         pdf_filename = url.split('/')[-1]
@@ -37,6 +41,7 @@ def putusanProcess(model, s3_client, url):
         
         hasil_json = geminiExtract(model, full_text)    
         if hasil_json:
+            hasil_json['hash_id'] = hash_id or ''
             hasil_json['sumber_url'] = url
             hasil_json['nama_file_minio'] = pdf_filename
         

@@ -6,6 +6,7 @@
 #     https://docs.scrapy.org/en/latest/topics/settings.html
 #     https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
 #     https://docs.scrapy.org/en/latest/topics/spider-middleware.html
+import os
 import random
 
 BOT_NAME = "demo"
@@ -104,13 +105,15 @@ EXTENSIONS = {
 }
 
 #Scrapeops
-SCRAPEOPS_PROXY_ENABLED = True
-SCRAPEOPS_API_KEY = 'e2515043-1a68-4771-9aff-2a466faaf9af'
-DOWNLOADER_MIDDLEWARES = {
-    'scrapeops_scrapy.middleware.retry.RetryMiddleware': 550,
-    'scrapy.downloadermiddlewares.retry.RetryMiddleware': None,
-    'scrapeops_scrapy_proxy_sdk.scrapeops_scrapy_proxy_sdk.ScrapeOpsScrapyProxySdk': 725,
-}
+SCRAPEOPS_API_KEY = os.getenv("SCRAPEOPS_API_KEY")
+SCRAPEOPS_PROXY_ENABLED = bool(SCRAPEOPS_API_KEY)
+DOWNLOADER_MIDDLEWARES = {}
+if SCRAPEOPS_PROXY_ENABLED:
+    DOWNLOADER_MIDDLEWARES.update({
+        'scrapeops_scrapy.middleware.retry.RetryMiddleware': 550,
+        'scrapy.downloadermiddlewares.retry.RetryMiddleware': None,
+        'scrapeops_scrapy_proxy_sdk.scrapeops_scrapy_proxy_sdk.ScrapeOpsScrapyProxySdk': 725,
+    })
 
 COOKIES_ENABLED = True
 
@@ -131,6 +134,6 @@ DEFAULT_REQUEST_HEADERS = {
     'Priority': 'u=0, i',
 }
 
-COOKIES = {
-    'rDpLiveSession': '29tpplp4qn41bivrvej4omuejjq5c7iu',
-}
+COOKIES = {}
+if os.getenv("PUTUSAN_SESSION_COOKIE"):
+    COOKIES["rDpLiveSession"] = os.getenv("PUTUSAN_SESSION_COOKIE")

@@ -11,7 +11,7 @@ from pendulum import datetime
 def bulk_crawl():
     bulk_crawl = BashOperator(
         task_id="bulk_crawl",
-        bash_command="cd /opt/airflow/project && python -m api.crawl-scrape-all"
+        bash_command="cd ${PUTUSAN_PROJECT_DIR:-/app} && python -m api.crawl-scrape-all"
     )
 
 bulk_crawl_instance = bulk_crawl()

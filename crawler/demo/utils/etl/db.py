@@ -2,7 +2,6 @@ import clickhouse_connect
 import datetime
 import json
 import logging
-import datetime
 import os
 from dotenv import load_dotenv
 load_dotenv()
@@ -16,14 +15,15 @@ client = clickhouse_connect.get_client(
 
 def insertData(data, table, columns):
     try:
-        data["upload"] = datetime.datetime.strptime(data["upload"], "%Y-%m-%d").date()
+        if "upload" in columns and data.get("upload"):
+            data["upload"] = datetime.datetime.strptime(data["upload"], "%Y-%m-%d").date()
         check_dup = client.query(f"""
             SELECT count(*) from {table} where hash_id = '{data["hash_id"]}'
         """)
         if check_dup.result_rows[0][0] >= 1:
             logging.warning(f"Skip {data['hash_id']}")
         else:
-            insertedData = [list(data.values())]
+            insertedData = [[data.get(column, "") for column in columns]]
             client.insert(table, insertedData, column_names=columns)
             logging.warning(f"Insert {data['hash_id']}")
     except Exception as e:
@@ -85,7 +85,7 @@ def initTable():
     '''
 
     ekstraksi_pdf = """
-    create table ekstraksi_pdf (
+    CREATE TABLE IF NOT EXISTS ekstraksi_pdf (
         hash_id String,
         peran_pihak String,
         tempat_lahir String,

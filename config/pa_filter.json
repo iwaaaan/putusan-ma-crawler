@@ -1,0 +1,39 @@
+{
+  "court_url_markers": [
+    "/pengadilan/pa-",
+    "/pengadilan/ms-"
+  ],
+  "category_slugs": [
+    "perdata-agama",
+    "perceraian",
+    "pembatalan-nikah",
+    "pengesahan-nikah",
+    "perkawinan",
+    "waris",
+    "wasiat",
+    "hibah",
+    "wakaf",
+    "zakat",
+    "infaq",
+    "shadaqah",
+    "ekonomi-syariah"
+  ],
+  "fields": [
+    "perkawinan",
+    "waris",
+    "wasiat",
+    "hibah",
+    "wakaf",
+    "zakat",
+    "infaq",
+    "shadaqah",
+    "ekonomi syariah"
+  ],
+  "amar": [
+    "tolak",
+    "tidak dapat diterima",
+    "kabul",
+    "gugur",
+    "membatalkan"
+  ]
+}
