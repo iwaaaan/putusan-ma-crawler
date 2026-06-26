@@ -86,8 +86,14 @@ Opsional untuk stack penuh:
 Clone repo:
 
 ```bash
-git clone https://github.com/diosamuel/putusan-ma-crawler.git
+git clone https://github.com/iwaaaan/putusan-ma-crawler.git
 cd putusan-ma-crawler
+```
+
+Repo public aktif untuk pekerjaan ini:
+
+```text
+https://github.com/iwaaaan/putusan-ma-crawler
 ```
 
 Buat virtual environment:

@@ -19,13 +19,21 @@ Opsional untuk mode production:
 
 ## 2. Copy Project
 
+Repo GitHub public milik Anda:
+
+```text
+https://github.com/iwaaaan/putusan-ma-crawler
+```
+
 Pilihan A, clone dari GitHub:
 
 ```powershell
 cd C:\apps
-git clone https://github.com/diosamuel/putusan-ma-crawler.git
+git clone https://github.com/iwaaaan/putusan-ma-crawler.git
 cd C:\apps\putusan-ma-crawler
 ```
+
+Repo asli `https://github.com/diosamuel/putusan-ma-crawler` hanya dipakai sebagai acuan upstream jika suatu saat ingin membandingkan perubahan.
 
 Pilihan B, copy folder project dari komputer lama:
 
@@ -320,4 +328,3 @@ PDF banyak error:
 
 - Normal jika detail putusan tidak punya link PDF.
 - Gunakan `--skip-seen-statuses downloaded,error` agar error lama tidak dicoba terus.
-
